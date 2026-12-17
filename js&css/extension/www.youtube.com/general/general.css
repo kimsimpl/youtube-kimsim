@@ -749,12 +749,3 @@ html.it-hiding-menu-popup ytd-popup-container tp-yt-iron-dropdown {
 	opacity: 0 !important;
 	pointer-events: none !important;
 }
-
-.it-hide-video-dismissed,
-.it-hide-video-dismissing[is-dismissed],
-.it-hide-video-dismissing:has([is-dismissed], ytd-notification-multi-action-renderer, yt-notification-multi-action-renderer, #dismissed:not([hidden])),
-.it-hide-video-dismissing ytd-notification-multi-action-renderer,
-.it-hide-video-dismissing yt-notification-multi-action-renderer,
-ytd-rich-grid-row:has(.it-hide-video-dismissed):not(:has(ytd-rich-item-renderer:not(.it-hide-video-dismissed))) {
-	display: none !important;
-}

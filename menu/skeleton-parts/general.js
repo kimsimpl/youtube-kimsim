@@ -285,46 +285,6 @@ extension.skeleton.main.layers.section.general = {
 					value: true,
 					tags: 'hide video button subscriptions title'
 				},
-				auto_hide_watched_percent: {
-					component: 'select',
-					text: 'autoHideWatchedVideos',
-					options: [{
-						text: 'disabled',
-						value: 'disabled'
-					}, {
-						text: '25%',
-						value: '25'
-					}, {
-						text: '50%',
-						value: '50'
-					}, {
-						text: '60%',
-						value: '60'
-					}, {
-						text: '70%',
-						value: '70'
-					}, {
-						text: '75%',
-						value: '75'
-					}, {
-						text: '80%',
-						value: '80'
-					}, {
-						text: '85%',
-						value: '85'
-					}, {
-						text: '90%',
-						value: '90'
-					}, {
-						text: '95%',
-						value: '95'
-					}, {
-						text: '100%',
-						value: '100'
-					}],
-					value: 'disabled',
-					tags: 'auto hide watched percent progress subscriptions'
-				},
 				hide_thumbnail_overlay: {
 					component: 'switch',
 					text: 'hideThumbnailOverlay',

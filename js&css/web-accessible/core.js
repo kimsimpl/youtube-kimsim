@@ -248,7 +248,6 @@ document.addEventListener('it-message-from-extension', function () {
 					break
 
 				case 'hideVideoButtons':
-				case 'autoHideWatchedPercent':
 					ImprovedTube.hideVideoInit?.();
 					break
 
