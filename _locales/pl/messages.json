@@ -1003,8 +1003,5 @@
     },
     "autoHideWatchedVideos": {
         "message": "Automatycznie ukryj film po obejrzeniu"
-    },
-    "watchMiniplayerOnNavigate": {
-        "message": "Otwórz Miniplayer przy Wstecz lub kliknięciu logo YT"
     }
 }

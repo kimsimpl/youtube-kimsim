@@ -1958,9 +1958,6 @@
   },
   "autoHideWatchedVideos": {
     "message": "Auto-hide video after watching"
-  },
-  "watchMiniplayerOnNavigate": {
-    "message": "Open Miniplayer on Back or YT logo click"
   }
 }
 

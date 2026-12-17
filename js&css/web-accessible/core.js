@@ -209,7 +209,6 @@ document.addEventListener('it-message-from-extension', function () {
 			ImprovedTube.init();
 			ImprovedTube.blocklistInit();
 			ImprovedTube.hideVideoInit?.();
-			ImprovedTube.miniplayerOnNavigateInit?.();
 
 			// let other scripts and extensions know the initialization is done
 			document.dispatchEvent(new CustomEvent('init_completed'));
@@ -251,10 +250,6 @@ document.addEventListener('it-message-from-extension', function () {
 				case 'hideVideoButtons':
 				case 'autoHideWatchedPercent':
 					ImprovedTube.hideVideoInit?.();
-					break
-
-				case 'watchMiniplayerOnNavigate':
-					ImprovedTube.miniplayerOnNavigateInit?.();
 					break
 
 				case 'videoFiltersActivate':
