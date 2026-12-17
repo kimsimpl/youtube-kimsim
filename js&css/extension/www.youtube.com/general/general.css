@@ -758,3 +758,8 @@ html.it-hiding-menu-popup ytd-popup-container tp-yt-iron-dropdown {
 ytd-rich-grid-row:has(.it-hide-video-dismissed):not(:has(ytd-rich-item-renderer:not(.it-hide-video-dismissed))) {
 	display: none !important;
 }
+
+html.it-hiding-player-contextmenu .ytp-popup.ytp-contextmenu {
+	opacity: 0 !important;
+	pointer-events: none !important;
+}

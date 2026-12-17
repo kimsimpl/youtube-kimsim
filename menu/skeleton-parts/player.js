@@ -2023,6 +2023,12 @@ extension.skeleton.main.layers.section.player.on.click = {
 			component: 'switch',
 			text: 'customMiniPlayer'
 		},
+		watch_miniplayer_on_navigate: {
+			component: 'switch',
+			text: 'watchMiniplayerOnNavigate',
+			value: true,
+			tags: 'miniplayer back logo navigate'
+		},
 		forced_play_video_from_the_beginning: {
 			component: 'switch',
 			text: 'forcedPlayVideoFromTheBeginning'
