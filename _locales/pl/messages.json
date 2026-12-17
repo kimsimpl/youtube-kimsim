@@ -1000,5 +1000,8 @@
     },
     "hideVideoButtons": {
         "message": "Dodaj przycisk «Ukryj» obok tytułu"
+    },
+    "autoHideWatchedVideos": {
+        "message": "Automatycznie ukryj film po obejrzeniu"
     }
 }

@@ -1955,6 +1955,9 @@
   },
   "hideVideoButtons": {
     "message": "Add «Hide» button next to title"
+  },
+  "autoHideWatchedVideos": {
+    "message": "Auto-hide video after watching"
   }
 }
 

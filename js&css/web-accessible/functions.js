@@ -44,6 +44,10 @@ ImprovedTube.ytElementsHandler = function (node) {
 		|| name === 'YTD-COMPACT-VIDEO-RENDERER'
 		|| name === 'YTD-MENU-RENDERER'
 		|| name === 'BUTTON-VIEW-MODEL'
+		|| name === 'YTD-THUMBNAIL-OVERLAY-RESUME-PLAYBACK-RENDERER'
+		|| name === 'YTD-THUMBNAIL-OVERLAY-WATCHED-STATUS-RENDERER'
+		|| name === 'YT-THUMBNAIL-OVERLAY-PROGRESS-BAR-VIEW-MODEL'
+		|| name === 'YTW-THUMBNAIL-OVERLAY-RESUME-PLAYBACK-RENDERER'
 		|| (name === 'A' && node.href && (node.href.indexOf('/watch') !== -1 || node.href.indexOf('/shorts/') !== -1))) {
 		this.hideVideoProcessCard?.(node);
 	}
