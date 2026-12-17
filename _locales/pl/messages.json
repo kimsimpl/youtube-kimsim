@@ -997,5 +997,8 @@
     },
     "youtubeLimitsVideoQualityTo1080pForH264Codec": {
         "message": "YouTube ogranicza jakość wideo do 1080p przy kodeku h.264"
+    },
+    "hideVideoButtons": {
+        "message": "Dodaj przycisk «Ukryj» obok tytułu"
     }
 }

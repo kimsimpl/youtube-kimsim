@@ -279,6 +279,12 @@ extension.skeleton.main.layers.section.general = {
 					}],
 					tags: 'watch later save thumbnail'
 				},
+				hide_video_buttons: {
+					component: 'switch',
+					text: 'hideVideoButtons',
+					value: true,
+					tags: 'hide video button subscriptions title'
+				},
 				hide_thumbnail_overlay: {
 					component: 'switch',
 					text: 'hideThumbnailOverlay',

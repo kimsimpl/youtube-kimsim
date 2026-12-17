@@ -688,3 +688,64 @@ html[it-channel-compact-theme='true'] #sections > ytd-guide-section-renderer:nth
 html[it-channel-compact-theme='true'] #sections > ytd-guide-section-renderer:nth-child(4) > h3:active {
 	background-color: var(--yt-spec-10-percent-layer);
 }
+/*--------------------------------------------------------------
+# HIDE VIDEO BUTTON (NEXT TO TITLE)
+--------------------------------------------------------------*/
+.it-hide-video-menu-container {
+	display: inline-flex !important;
+	flex-direction: row !important;
+	align-items: center !important;
+	width: auto !important;
+}
+
+.it-hide-video-button {
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	flex-shrink: 0 !important;
+	width: 32px !important;
+	height: 32px !important;
+	margin: 0 2px 0 0 !important;
+	padding: 0 !important;
+	border: none !important;
+	border-radius: 50% !important;
+	background: transparent !important;
+	color: var(--yt-spec-icon-inactive, var(--yt-spec-text-secondary, #aaa)) !important;
+	cursor: pointer !important;
+	transition: background-color 150ms, color 150ms !important;
+}
+
+.it-hide-video-button svg {
+	display: block !important;
+	width: 20px !important;
+	height: 20px !important;
+	pointer-events: none !important;
+}
+
+.it-hide-video-button:hover {
+	background-color: var(--yt-spec-10-percent-layer, rgba(255, 255, 255, .1)) !important;
+	color: var(--yt-spec-text-primary, currentColor) !important;
+}
+
+.it-hide-video-button:focus-visible {
+	outline: 2px solid var(--yt-spec-call-to-action, #3ea6ff) !important;
+	outline-offset: 0 !important;
+}
+
+.it-hide-video-button[data-state='loading'] {
+	opacity: .5 !important;
+	pointer-events: none !important;
+}
+
+yt-lockup-metadata-view-model:has(.it-hide-video-button) .yt-lockup-metadata-view-model__text-container,
+yt-lockup-metadata-view-model:has(.it-hide-video-button) .yt-lockup-metadata-view-model-wiz__text-container,
+yt-lockup-metadata-view-model:has(.it-hide-video-button) .ytLockupMetadataViewModelTextContainer,
+ytd-rich-grid-media #details:has(.it-hide-video-button) #meta,
+ytd-grid-video-renderer #details:has(.it-hide-video-button) #meta {
+	padding-right: 60px !important;
+}
+
+html.it-hiding-menu-popup ytd-popup-container tp-yt-iron-dropdown {
+	opacity: 0 !important;
+	pointer-events: none !important;
+}

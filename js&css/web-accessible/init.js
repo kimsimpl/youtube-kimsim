@@ -189,6 +189,7 @@ ImprovedTube.init = function () {
 		}
 		try { if (ImprovedTube.lastWatchedOverlay) ImprovedTube.lastWatchedOverlay(); } catch (e) { console.error('[LWO] page-data-updated error', e); }
 		try { if (ImprovedTube.videoFilters) ImprovedTube.videoFilters(); } catch (e) {}
+		try { if (ImprovedTube.hideVideoInit) ImprovedTube.hideVideoInit(); } catch (e) {}
 	});
 	this.pageType();
 	this.playerOnPlay();
@@ -256,6 +257,12 @@ document.addEventListener('yt-navigate-finish', function () {
 	ImprovedTube.categoryRefreshButton();
 	ImprovedTube.playerAutoContinueWatching();
 	try { if (ImprovedTube.lastWatchedOverlay) ImprovedTube.lastWatchedOverlay(); } catch (e) { console.error('[LWO] nav-finish error', e); }
+	try {
+		if (ImprovedTube.hideVideoInit) {
+			ImprovedTube.hideVideoInit();
+			setTimeout(function () { ImprovedTube.hideVideoInit(); }, 300);
+		}
+	} catch (e) {}
 
 	// Cleanup playlist handlers when navigating away from playlist pages
 	if (!location.search.match(ImprovedTube.regex.playlist_id)) {

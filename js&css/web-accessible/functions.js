@@ -36,6 +36,18 @@ ImprovedTube.ytElementsHandler = function (node) {
 	const name = node.nodeName,
 		id = node.id;
 
+	if (name === 'YT-LOCKUP-VIEW-MODEL'
+		|| name === 'YT-LOCKUP-METADATA-VIEW-MODEL'
+		|| name === 'YTD-RICH-GRID-MEDIA'
+		|| name === 'YTD-GRID-VIDEO-RENDERER'
+		|| name === 'YTD-VIDEO-RENDERER'
+		|| name === 'YTD-COMPACT-VIDEO-RENDERER'
+		|| name === 'YTD-MENU-RENDERER'
+		|| name === 'BUTTON-VIEW-MODEL'
+		|| (name === 'A' && node.href && (node.href.indexOf('/watch') !== -1 || node.href.indexOf('/shorts/') !== -1))) {
+		this.hideVideoProcessCard?.(node);
+	}
+
 	if (name === 'A') {
 		if (node.href) {
 			this.channelDefaultTab(node);

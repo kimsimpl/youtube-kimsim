@@ -208,6 +208,7 @@ document.addEventListener('it-message-from-extension', function () {
 
 			ImprovedTube.init();
 			ImprovedTube.blocklistInit();
+			ImprovedTube.hideVideoInit?.();
 
 			// let other scripts and extensions know the initialization is done
 			document.dispatchEvent(new CustomEvent('init_completed'));
@@ -244,6 +245,10 @@ document.addEventListener('it-message-from-extension', function () {
 				case 'blocklist':
 				case 'blocklistActivate':
 					ImprovedTube.blocklistInit();
+					break
+
+				case 'hideVideoButtons':
+					ImprovedTube.hideVideoInit?.();
 					break
 
 				case 'videoFiltersActivate':

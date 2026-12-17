@@ -1952,6 +1952,9 @@
   },
   "smartSpeedAddSelectedLanguage": {
     "message": "➕ Add Selected Language"
+  },
+  "hideVideoButtons": {
+    "message": "Add «Hide» button next to title"
   }
 }
 

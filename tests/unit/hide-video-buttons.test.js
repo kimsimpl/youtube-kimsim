@@ -1,0 +1,299 @@
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+describe('Hide video button next to title', () => {
+	const rootDir = path.join(__dirname, '../..');
+	let hideVideoJs;
+	let generalCss;
+	let generalSkeleton;
+	let enMessages;
+	let plMessages;
+
+	beforeAll(() => {
+		hideVideoJs = fs.readFileSync(
+			path.join(rootDir, 'js&css/web-accessible/www.youtube.com/hide-video.js'),
+			'utf8'
+		);
+		generalCss = fs.readFileSync(
+			path.join(rootDir, 'js&css/extension/www.youtube.com/general/general.css'),
+			'utf8'
+		);
+		generalSkeleton = fs.readFileSync(
+			path.join(rootDir, 'menu/skeleton-parts/general.js'),
+			'utf8'
+		);
+		enMessages = require('../../_locales/en/messages.json');
+		plMessages = require('../../_locales/pl/messages.json');
+	});
+
+	test('registers option in General menu enabled by default with en/pl translations', () => {
+		const section = {};
+		vm.runInNewContext(generalSkeleton, {
+			extension: { skeleton: { main: { layers: { section } } } }
+		});
+		const setting = section.general.on.click.section_3.hide_video_buttons;
+		expect(setting).toBeDefined();
+		expect(setting.component).toBe('switch');
+		expect(setting.value).toBe(true);
+		expect(enMessages[setting.text].message).toBeTruthy();
+		expect(plMessages[setting.text].message).toBeTruthy();
+	});
+
+	test('registers hide-video.js in manifests and pageWorldFiles', () => {
+		const manifest = JSON.parse(fs.readFileSync(path.join(rootDir, 'manifest.json'), 'utf8'));
+		const manifest2 = JSON.parse(fs.readFileSync(path.join(rootDir, 'build/manifest2.json'), 'utf8'));
+		const manifest3Ff = JSON.parse(fs.readFileSync(path.join(rootDir, 'build/manifest3Firefox.json'), 'utf8'));
+		const extInit = fs.readFileSync(path.join(rootDir, 'js&css/extension/init.js'), 'utf8');
+
+		expect(manifest.web_accessible_resources[0].resources).toContain('js&css/web-accessible/www.youtube.com/hide-video.js');
+		expect(manifest2.web_accessible_resources).toContain('js&css/web-accessible/www.youtube.com/hide-video.js');
+		expect(manifest3Ff.web_accessible_resources[0].resources).toContain('js&css/web-accessible/www.youtube.com/hide-video.js');
+		expect(extInit).toContain('/js&css/web-accessible/www.youtube.com/hide-video.js');
+	});
+
+	test('wires initialization, mutation handling, and live storage updates', () => {
+		const coreJs = fs.readFileSync(path.join(rootDir, 'js&css/web-accessible/core.js'), 'utf8');
+		const functionsJs = fs.readFileSync(path.join(rootDir, 'js&css/web-accessible/functions.js'), 'utf8');
+		const webInitJs = fs.readFileSync(path.join(rootDir, 'js&css/web-accessible/init.js'), 'utf8');
+
+		expect(coreJs).toContain('ImprovedTube.hideVideoInit');
+		expect(coreJs).toContain("case 'hideVideoButtons':");
+		expect(functionsJs).toContain('this.hideVideoProcessCard?.(node)');
+		expect(webInitJs).toContain('ImprovedTube.hideVideoInit');
+	});
+
+	test('includes styling for button placement, text clearance, and popup suppression', () => {
+		expect(generalCss).toContain('.it-hide-video-menu-container');
+		expect(generalCss).toContain('.it-hide-video-button');
+		expect(generalCss).toContain('html.it-hiding-menu-popup ytd-popup-container tp-yt-iron-dropdown');
+	});
+
+	test('attaches button only to eligible video cards and cleans up when disabled', () => {
+		function createFakeEl(tagName, props = {}) {
+			const el = {
+				tagName: tagName.toUpperCase(),
+				children: [],
+				attributes: {},
+				style: {},
+				isConnected: true,
+				parentElement: null,
+				classList: {
+					_set: new Set(),
+					add(cls) { this._set.add(cls); },
+					remove(cls) { this._set.delete(cls); },
+					contains(cls) { return this._set.has(cls); }
+				},
+				setAttribute(k, v) { this.attributes[k] = String(v); },
+				getAttribute(k) { return this.attributes[k] ?? null; },
+				hasAttribute(k) { return Object.prototype.hasOwnProperty.call(this.attributes, k); },
+				appendChild(child) {
+					child.parentElement = this;
+					this.children.push(child);
+					return child;
+				},
+				insertBefore(newNode, refNode) {
+					newNode.parentElement = this;
+					const idx = this.children.indexOf(refNode);
+					if (idx === -1) {
+						this.children.push(newNode);
+					} else {
+						this.children.splice(idx, 0, newNode);
+					}
+					return newNode;
+				},
+				remove() {
+					if (this.parentElement) {
+						const idx = this.parentElement.children.indexOf(this);
+						if (idx !== -1) {
+							this.parentElement.children.splice(idx, 1);
+						}
+						this.parentElement = null;
+					}
+				},
+				addEventListener() {},
+				matches(sel) {
+					return sel.split(',').some((s) => s.trim().toLowerCase() === this.tagName.toLowerCase());
+				},
+				closest(sel) {
+					let cur = this;
+					while (cur) {
+						if (cur.matches && cur.matches(sel)) {
+							return cur;
+						}
+						cur = cur.parentElement;
+					}
+					return null;
+				},
+				querySelector(sel) {
+					return this.querySelectorAll(sel)[0] || null;
+				},
+				querySelectorAll(sel) {
+					const selectors = sel.split(',').map((s) => s.trim());
+					const results = [];
+					const matchOne = (node, s) => {
+						if (s.startsWith('.')) {
+							return node.classList.contains(s.slice(1).split(':')[0]);
+						}
+						if (s.includes('a[href*="/watch?v="]')) {
+							return node.tagName === 'A' && typeof node.href === 'string' && node.href.includes('/watch?v=');
+						}
+						if (s === 'button-view-model') {
+							return node.tagName === 'BUTTON-VIEW-MODEL';
+						}
+						if (s.includes('yt-lockup-metadata-view-model')) {
+							return node.tagName === 'YT-LOCKUP-METADATA-VIEW-MODEL';
+						}
+						return node.tagName.toLowerCase() === s.toLowerCase();
+					};
+					const walk = (node) => {
+						for (const child of node.children) {
+							if (selectors.some((s) => matchOne(child, s))) {
+								results.push(child);
+							}
+							walk(child);
+						}
+					};
+					walk(this);
+					return results;
+				},
+				...props
+			};
+			Object.defineProperty(el, 'className', {
+				get() { return Array.from(this.classList._set).join(' '); },
+				set(val) {
+					this.classList._set = new Set(String(val).split(/\s+/).filter(Boolean));
+				}
+			});
+			return el;
+		}
+
+		class FakeElement {}
+		const docRoot = createFakeEl('HTML');
+		const subCard = createFakeEl('YT-LOCKUP-VIEW-MODEL', {
+			data: {
+				metadata: {
+					lockupMetadataViewModel: {
+						menuButton: {
+							buttonViewModel: {
+								onTap: {
+									innertubeCommand: {
+										showSheetCommand: {
+											panelLoadingStrategy: {
+												inlineContent: {
+													sheetViewModel: {
+														content: {
+															listViewModel: {
+																listItems: [{
+																	listItemViewModel: {
+																		title: { content: 'Hide' },
+																		leadingImage: { sources: [{ clientResource: { imageName: 'VISIBILITY_OFF' } }] }
+																	}
+																}]
+															}
+														}
+													}
+												}
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		});
+		const subLink = createFakeEl('A', { href: 'https://www.youtube.com/watch?v=abc12345678' });
+		const subMeta = createFakeEl('YT-LOCKUP-METADATA-VIEW-MODEL');
+		const subMenuContainer = createFakeEl('DIV');
+		subMenuContainer.classList.add('ytLockupMetadataViewModelMenuButton');
+		const subNativeBtnWrap = createFakeEl('BUTTON-VIEW-MODEL');
+		subNativeBtnWrap.appendChild(createFakeEl('BUTTON'));
+		subMenuContainer.appendChild(subNativeBtnWrap);
+		subMeta.appendChild(subMenuContainer);
+		subCard.appendChild(subLink);
+		subCard.appendChild(subMeta);
+
+		const homeCard = createFakeEl('YT-LOCKUP-VIEW-MODEL', {
+			data: {
+				metadata: {
+					lockupMetadataViewModel: {
+						menuButton: {
+							buttonViewModel: {
+								onTap: {
+									innertubeCommand: {
+										showSheetCommand: {
+											panelLoadingStrategy: {
+												inlineContent: {
+													sheetViewModel: {
+														content: {
+															listViewModel: {
+																listItems: [{
+																	listItemViewModel: {
+																		title: { content: 'Not interested' },
+																		leadingImage: { sources: [{ clientResource: { imageName: 'NOT_INTERESTED' } }] }
+																	}
+																}]
+															}
+														}
+													}
+												}
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		});
+		const homeLink = createFakeEl('A', { href: 'https://www.youtube.com/watch?v=xyz98765432' });
+		const homeMeta = createFakeEl('YT-LOCKUP-METADATA-VIEW-MODEL');
+		const homeMenuContainer = createFakeEl('DIV');
+		homeMenuContainer.classList.add('ytLockupMetadataViewModelMenuButton');
+		const homeNativeBtnWrap = createFakeEl('BUTTON-VIEW-MODEL');
+		homeNativeBtnWrap.appendChild(createFakeEl('BUTTON'));
+		homeMenuContainer.appendChild(homeNativeBtnWrap);
+		homeMeta.appendChild(homeMenuContainer);
+		homeCard.appendChild(homeLink);
+		homeCard.appendChild(homeMeta);
+
+		docRoot.appendChild(subCard);
+		docRoot.appendChild(homeCard);
+
+		subCard.matches = FakeElement.prototype.matches = subCard.matches;
+		Object.setPrototypeOf(subCard, FakeElement.prototype);
+		Object.setPrototypeOf(homeCard, FakeElement.prototype);
+
+		const sandbox = {
+			ImprovedTube: { storage: {} },
+			Element: FakeElement,
+			location: { pathname: '/feed/subscriptions' },
+			document: {
+				documentElement: docRoot,
+				createElement: (tag) => createFakeEl(tag),
+				createElementNS: (_ns, tag) => createFakeEl(tag),
+				querySelectorAll: (sel) => docRoot.querySelectorAll(sel)
+			},
+			setTimeout,
+			console
+		};
+
+		vm.runInNewContext(hideVideoJs, sandbox);
+		sandbox.ImprovedTube.hideVideoInit();
+
+		expect(subMenuContainer.children[0].classList.contains('it-hide-video-button')).toBe(true);
+		expect(subMenuContainer.children[1]).toBe(subNativeBtnWrap);
+		expect(subMenuContainer.classList.contains('it-hide-video-menu-container')).toBe(true);
+
+		expect(homeMenuContainer.children.length).toBe(1);
+		expect(homeMenuContainer.querySelector('.it-hide-video-button')).toBeNull();
+
+		sandbox.ImprovedTube.storage.hide_video_buttons = false;
+		sandbox.ImprovedTube.hideVideoInit();
+		expect(subMenuContainer.querySelector('.it-hide-video-button')).toBeNull();
+		expect(subMenuContainer.classList.contains('it-hide-video-menu-container')).toBe(false);
+	});
+});
